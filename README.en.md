@@ -4,7 +4,7 @@
 
 Control several computers in front of you (macOS, Windows, Linux) with one keyboard and trackpad/mouse. Input relay syncs the cursor and keyboard. It also offers a shared clipboard and file sharing across devices. Devices talk to each other over the LazyCat network.
 
-**The Linux client supports Omarchy (Hyprland). Builds from the current source also support KDE Plasma 6.8 on EndeavourOS in a Wayland session.** Plasma support uses KWin fake input, layer-shell and ext-data-control.
+**The Linux client supports Omarchy (Hyprland) and KDE Plasma 6.8 on EndeavourOS in a Wayland session.** Plasma support uses KWin fake input, layer-shell and ext-data-control.
 
 ## Layout
 
@@ -58,7 +58,7 @@ Packages are on [GitHub Releases](https://github.com/ponzS/lzc-mesh/releases). E
 | LazyCat MicroServer | `cloud.lazycat.app.lzc-mesh-v<version>.lpk`: drag it onto the box launcher page | — |
 | macOS 12+ (Apple Silicon / Intel) | `lzc-mesh-macos.dmg`: open it and drag the app to Applications | `lzc-mesh-macos.zip`: unzip and move `LZC Mesh.app` to Applications |
 | Windows 10/11 x64 | `lzc-mesh-windows-setup.exe`: double-click to install; uninstall from Settings › Apps | `lzc-mesh-windows.zip`: unzip, right-click `install.ps1` → Run with PowerShell |
-| Linux x86_64 (v0.3.5 release supports Omarchy) | `lzc-mesh-linux-x86_64.pkg.tar.zst` (Arch): `sudo pacman -U` | `lzc-mesh-linux-x86_64.tar.gz`: unpack and run `./install.sh` |
+| Linux x86_64 (Omarchy or EndeavourOS Plasma Wayland) | `lzc-mesh-linux-x86_64.pkg.tar.zst` (Arch): `sudo pacman -U` | `lzc-mesh-linux-x86_64.tar.gz`: unpack and run `./install.sh` |
 
 Installing on Windows and Linux needs no administrator rights (except the Arch package). The download links on the management page point to the matching release. Device credentials in development builds require matching upgraded clients; older Release packages do not support that mechanism.
 
@@ -96,7 +96,7 @@ cd lzc-mesh-client/linux && make && make dist   # tar.gz
 cd lzc-mesh-client/linux && make pkg            # Arch package, needs makepkg
 ```
 
-The Linux client can be built natively on `x86_64` and `aarch64` Omarchy and on x86_64 EndeavourOS. `make dist` names its archive after the host architecture; `make pkg` preserves the compression format configured in makepkg. See the [ARM Linux build report](spec-tests/linux-aarch64-build.md) for local aarch64 validation. The download table above still describes upstream release assets.
+The Linux client can be built natively on `x86_64` and `aarch64` Omarchy and on x86_64 EndeavourOS. `make dist` names its archive after the host architecture; `make pkg` preserves the compression format configured in makepkg. See the [ARM Linux build report](spec-tests/linux-aarch64-build.md) for local aarch64 validation.
 
 When no desktop client configuration exists, the Linux client can discover microservers and obtain the login session from a signed-in `hclient-cli`. Validated with hclient-cli 1.5.1 using TUN; see the [CLI integration notes](lzc-mesh-client/linux/HCLIENT-CLI.md).
 
@@ -109,6 +109,8 @@ Output goes to `lzc-mesh-lpk/dist/` and `lzc-mesh-client/dist/`. The macOS `buil
 - Linux: Run as a regular user. Automatic takeover with a local keyboard or mouse requires existing read access to the input devices. KWin fake input forwards scroll displacement.
 
 ## Status
+
+0.3.6 adds KDE Plasma 6.8 on EndeavourOS (Wayland) and cross-device image pasting through [PR #5](https://github.com/ponzS/lzc-mesh/pull/5) and [PR #6](https://github.com/ponzS/lzc-mesh/pull/6). To share images, upgrade the LPK and both desktop clients. The macOS client also rotates log files, bounds the log view height and avoids redundant layout redraws. Download the [v0.3.6 packages](https://github.com/ponzS/lzc-mesh/releases/tag/v0.3.6).
 
 0.3.5 integrates [PR #4](https://github.com/ponzS/lzc-mesh/pull/4): native aarch64 Linux builds, architecture-aware packaging that preserves makepkg compression, and session discovery through a signed-in hclient-cli when no desktop configuration exists. Linux credential handling is hardened, authentication responses are bounded during reading, and delayed accept / IPv4-to-dual-stack identity checks are fixed. Packages are distributed with the [v0.3.5 Release](https://github.com/ponzS/lzc-mesh/releases/tag/v0.3.5). Linux assets remain x86_64; aarch64 can be built natively using the [build notes](spec-tests/linux-aarch64-build.md). Linux still supports Omarchy only. See the [CLI guide](lzc-mesh-client/linux/HCLIENT-CLI.md) and [security report](spec-tests/linux-cli-security-review.md).
 

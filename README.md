@@ -4,7 +4,7 @@
 
 用一套键盘和触控板/鼠标控制面前的多台电脑（macOS、Windows、Linux）。输入接力同步光标和键盘。还支持共享剪贴板和跨设备文件共享。设备之间通过懒猫网络通信。
 
-**Linux 客户端支持 Omarchy（Hyprland），从当前源码构建也支持 EndeavourOS 上的 KDE Plasma 6.8（Wayland）。** Plasma 适配使用 KWin 的虚拟输入、layer-shell 和 ext-data-control 协议。
+**Linux 客户端支持 Omarchy（Hyprland）和 EndeavourOS 上的 KDE Plasma 6.8（Wayland）。** Plasma 适配使用 KWin 的虚拟输入、layer-shell 和 ext-data-control 协议。
 
 ## 目录
 
@@ -66,7 +66,7 @@ LPK 首页点击“键盘触控板”，页面空闲且存在已批准、在线�
 | 懒猫微服 | `cloud.lazycat.app.lzc-mesh-v<版本>.lpk`，拖到微服启动器页面安装 | — |
 | macOS 12+（Apple Silicon / Intel） | `lzc-mesh-macos.dmg`，打开后把 LZC Mesh 拖到“应用程序” | `lzc-mesh-macos.zip`，解压后把 `LZC Mesh.app` 移到“应用程序” |
 | Windows 10/11 x64 | `lzc-mesh-windows-setup.exe`，双击安装，可在“设置 › 应用”中卸载 | `lzc-mesh-windows.zip`，解压后右键 `install.ps1` → 使用 PowerShell 运行 |
-| Linux x86_64（v0.3.5 发布包适用于 Omarchy） | `lzc-mesh-linux-x86_64.pkg.tar.zst`（Arch），`sudo pacman -U` 安装 | `lzc-mesh-linux-x86_64.tar.gz`，解压后运行 `./install.sh` |
+| Linux x86_64（Omarchy 或 EndeavourOS Plasma Wayland） | `lzc-mesh-linux-x86_64.pkg.tar.zst`（Arch），`sudo pacman -U` 安装 | `lzc-mesh-linux-x86_64.tar.gz`，解压后运行 `./install.sh` |
 
 Windows 和 Linux 的安装都不需要管理员权限（Arch 包除外）。LPK 管理页面上的下载链接指向对应版本的 Release。开发构建的设备凭证机制需要配套升级，旧 Release 包不支持该机制。
 
@@ -101,7 +101,7 @@ cd lzc-mesh-client/linux && make && make dist   # tar.gz
 cd lzc-mesh-client/linux && make pkg            # Arch 包，需要 makepkg
 ```
 
-Linux 客户端支持在 `x86_64` 和 `aarch64` Omarchy 上原生构建，也可在 EndeavourOS x86_64 上构建。`make dist` 按本机架构命名压缩包，`make pkg` 保留 makepkg 配置的压缩格式。aarch64 的本地构建及验证记录见 [ARM Linux 构建记录](spec-tests/linux-aarch64-build.md)；上面的下载表仍对应上游已发布的安装包。
+Linux 客户端支持在 `x86_64` 和 `aarch64` Omarchy 上原生构建，也可在 EndeavourOS x86_64 上构建。`make dist` 按本机架构命名压缩包，`make pkg` 保留 makepkg 配置的压缩格式。aarch64 的本地构建及验证记录见 [ARM Linux 构建记录](spec-tests/linux-aarch64-build.md)。
 
 Linux 客户端也支持通过已登录的 `hclient-cli` 获取微服信息和登录会话，没有桌面版配置时自动启用。已验证 hclient-cli 1.5.1 的 TUN 环境，详见 [命令行客户端接入说明](lzc-mesh-client/linux/HCLIENT-CLI.md)。
 
@@ -114,6 +114,8 @@ Linux 客户端也支持通过已登录的 `hclient-cli` 获取微服信息和�
 - Linux：以普通用户运行。本机实体键鼠自动接管需要当前用户已有的输入设备读取权限。KWin 虚拟输入协议提供滚动位移。
 
 ## 状态
+
+0.3.6 合入 [PR #5](https://github.com/ponzS/lzc-mesh/pull/5) 和 [PR #6](https://github.com/ponzS/lzc-mesh/pull/6)，新增 EndeavourOS 上的 KDE Plasma 6.8（Wayland）支持和跨设备图片剪贴板。使用图片剪贴板需要同时升级微服 LPK 和收发两端的桌面客户端。macOS 客户端新增日志文件轮转，限制日志视图高度，并减少布局视图的重复重绘。安装包见 [v0.3.6 Release](https://github.com/ponzS/lzc-mesh/releases/tag/v0.3.6)。
 
 0.3.5 合入 [PR #4](https://github.com/ponzS/lzc-mesh/pull/4)，支持 Linux aarch64 原生构建、按架构及实际压缩格式打包，以及没有桌面版配置时通过已登录的 hclient-cli 获取微服与会话。加固 Linux 认证凭证发送，限制认证响应的读取大小，并修复延迟 accept 和 IPv4／IPv6 双栈服务的身份校验兼容性。安装包随 [v0.3.5 Release](https://github.com/ponzS/lzc-mesh/releases/tag/v0.3.5) 分发，Linux 附件仍为 x86_64，aarch64 可按[构建说明](spec-tests/linux-aarch64-build.md)原生构建；Linux 仍仅支持 Omarchy。详见 [CLI 接入说明](lzc-mesh-client/linux/HCLIENT-CLI.md)和[安全修复记录](spec-tests/linux-cli-security-review.md)。
 
