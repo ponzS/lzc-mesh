@@ -281,8 +281,29 @@ final class MainWindow: NSObject, NSWindowDelegate {
 
     func appendLog(_ line: String) {
         let storage = logView.textStorage!
-        storage.append(NSAttributedString(string: line + "\n", attributes: [.font: logView.font!, .foregroundColor: logView.textColor!]))
-        if storage.length > 60_000 { storage.deleteCharacters(in: NSRange(location: 0, length: 20_000)) }
+        let attributes: [NSAttributedString.Key: Any] = [.font: logView.font!, .foregroundColor: logView.textColor!]
+        storage.append(NSAttributedString(string: line + "\n", attributes: attributes))
+        if storage.length > 60_000 {
+            // On macOS 15.7.3, deleting from the front did not shrink the text
+            // view's frame height; replacing the contents makes TextKit recompute
+            // it. After a long session, scrollToEndOfDocument() otherwise has to
+            // enumerate a huge range and can exhaust memory.
+            let text = storage.string as NSString
+            var cut = text.length - 40_000
+            // Keep a complete line if the cut already starts one; otherwise start
+            // at the next line. Never cut at the appended final newline: one
+            // oversized line must retain a bounded suffix, not empty the log.
+            if text.character(at: cut - 1) != 0x0A {
+                let newline = text.range(of: "\n", options: [], range: NSRange(location: cut, length: text.length - cut))
+                if newline.location != NSNotFound, newline.location + 1 < text.length { cut = newline.location + 1 }
+            }
+            // Do not split a surrogate pair or composed character.
+            if cut < text.length {
+                let composed = text.rangeOfComposedCharacterSequence(at: cut)
+                if composed.location < cut { cut = composed.location + composed.length }
+            }
+            storage.setAttributedString(NSAttributedString(string: text.substring(from: cut), attributes: attributes))
+        }
         logView.scrollToEndOfDocument(nil)
     }
 
