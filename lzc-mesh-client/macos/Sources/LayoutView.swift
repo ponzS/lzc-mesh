@@ -10,6 +10,7 @@ final class LayoutView: NSView {
     private var dragOffset = CGPoint.zero      // pointer position inside the dragged block
     private var dragOrigin = CGPoint.zero      // top-left of the dragged block, in view points
     private var moved = false
+    private var lastLayoutSize: NSSize = .zero
 
     override var isFlipped: Bool { true }
     override var mouseDownCanMoveWindow: Bool { false }
@@ -138,5 +139,12 @@ final class LayoutView: NSView {
     }
 
     override func resetCursorRects() { addCursorRect(bounds, cursor: .arrow) }
-    override func layout() { super.layout(); if dragIndex == nil { needsDisplay = true } }
+    override func layout() {
+        super.layout()
+        // Device changes mark this view dirty from MainWindow; only a size
+        // change needs a redraw here.
+        guard bounds.size != lastLayoutSize else { return }
+        lastLayoutSize = bounds.size
+        if dragIndex == nil { needsDisplay = true }
+    }
 }
