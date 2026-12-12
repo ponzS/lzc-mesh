@@ -91,17 +91,45 @@ final class AppState {
         return dir.appendingPathComponent("config.json")
     }()
 
-    private let logHandle: FileHandle? = {
+    private let logURL: URL = {
         let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/lzc-mesh")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent("client.log")
-        FileManager.default.createFile(atPath: url.path, contents: nil)
-        return try? FileHandle(forWritingTo: url)
+        return dir.appendingPathComponent("client.log")
     }()
+
+    // Rotate at 5 MB and keep two older files, so the log directory stays
+    // bounded at about 15 MB even when the app runs for weeks.
+    private let logMaxBytes: UInt64 = 5 * 1024 * 1024
+    private let logOldCount = 2
+    private var logHandle: FileHandle?
+    private var logBytes: UInt64 = 0
+
+    private func openLog() {
+        if logHandle != nil { return }
+        FileManager.default.createFile(atPath: logURL.path, contents: nil)
+        logHandle = try? FileHandle(forWritingTo: logURL)
+        logBytes = 0
+    }
+
+    private func rotateLog() {
+        logHandle?.closeFile()
+        logHandle = nil
+        let fm = FileManager.default
+        try? fm.removeItem(at: logURL.appendingPathExtension("\(logOldCount)"))
+        for i in stride(from: logOldCount - 1, through: 1, by: -1) {
+            try? fm.moveItem(at: logURL.appendingPathExtension("\(i)"),
+                             to: logURL.appendingPathExtension("\(i + 1)"))
+        }
+        try? fm.moveItem(at: logURL, to: logURL.appendingPathExtension("1"))
+        openLog()
+    }
 
     private func writeLog(_ line: String) {
         guard let data = (line + "\n").data(using: .utf8) else { return }
+        openLog()
+        if logBytes + UInt64(data.count) > logMaxBytes { rotateLog() }
         logHandle?.write(data)
+        logBytes += UInt64(data.count)
     }
 
     private init() {
